@@ -1,16 +1,22 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>Attendance Analysis System</title>
+
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
     <!-- Flatpickr CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <!-- Google Fonts for Modern Typography -->
+
+    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
     <style>
         body {
             background-color: #f4f6f9;
@@ -41,7 +47,11 @@
             flex-direction: column;
             justify-content: center;
         }
-        .stat-card:hover { transform: translateY(-2px); }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
         .stat-title {
             font-size: 0.75rem;
             text-transform: uppercase;
@@ -50,6 +60,7 @@
             font-weight: 600;
             margin-bottom: 5px;
         }
+
         .stat-value {
             font-size: 1.4rem;
             font-weight: 700;
@@ -64,6 +75,7 @@
             border-top-left-radius: 8px;
             border-top-right-radius: 8px;
         }
+
         .nav-tabs .nav-link {
             border: none;
             background-color: transparent;
@@ -76,7 +88,11 @@
             margin-bottom: -2px;
             transition: color 0.2s;
         }
-        .nav-tabs .nav-link:hover { color: #0d6efd; }
+
+        .nav-tabs .nav-link:hover {
+            color: #0d6efd;
+        }
+
         .nav-tabs .nav-link.active {
             background-color: transparent;
             color: #0d6efd;
@@ -94,7 +110,12 @@
             overflow-y: auto;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.01);
         }
-        .modern-table { width: 100%; border-collapse: collapse; }
+
+        .modern-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
         .modern-table th {
             background-color: #f8f9fa;
             color: #495057;
@@ -107,32 +128,101 @@
             top: 0;
             z-index: 1;
         }
+
         .modern-table td {
             padding: 10px 15px;
             border-bottom: 1px solid #f1f3f5;
             color: #495057;
             font-size: 0.85rem;
         }
-        .modern-table tr:hover { background-color: #f8f9fa; }
+
+        .modern-table tr:hover {
+            background-color: #f8f9fa;
+        }
 
         /* Status/Priority Color Coding */
-        .bg-very-high   { background-color: #fecaca !important; color: #7f1d1d; font-weight: 500; }
-        .bg-high        { background-color: #fed7aa !important; color: #7c2d12; font-weight: 500; }
-        .bg-medium      { background-color: #fef08a !important; color: #713f12; font-weight: 500; }
-        .bg-low         { background-color: #dcfce7 !important; color: #14532d; font-weight: 500; }
-        .bg-warning-row { background-color: #fee2e2 !important; }
+        .bg-very-high {
+            background-color: #fecaca !important;
+            color: #7f1d1d;
+            font-weight: 500;
+        }
 
-        /* Review priority row colors for Attendance Insights tab */
-        .priority-soon     { background-color: #fed7aa !important; color: #7c2d12; }
-        .priority-when-pos { background-color: #fef08a !important; color: #713f12; }
-        .priority-monitor  { background-color: #e0f2fe !important; color: #075985; }
+        .bg-high {
+            background-color: #fed7aa !important;
+            color: #7c2d12;
+            font-weight: 500;
+        }
+
+        .bg-medium {
+            background-color: #fef08a !important;
+            color: #713f12;
+            font-weight: 500;
+        }
+
+        .bg-low {
+            background-color: #dcfce7 !important;
+            color: #14532d;
+            font-weight: 500;
+        }
+
+        .bg-warning-row {
+            background-color: #fee2e2 !important;
+        }
+
+        /* Review priority row colors */
+        .priority-soon {
+            background-color: #fed7aa !important;
+            color: #7c2d12;
+        }
+
+        .priority-when-pos {
+            background-color: #fef08a !important;
+            color: #713f12;
+        }
+
+        .priority-monitor {
+            background-color: #e0f2fe !important;
+            color: #075985;
+        }
 
         .hover-dropdown:hover .dropdown-menu {
             display: block;
             margin-top: 0;
         }
+
+        /* LOCATION FILTER */
+        .location-filter-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            align-items: center;
+        }
+
+        .location-filter-btn {
+            background-color: #ffffff;
+            color: #495057;
+            border: 1px solid #d6dce4;
+            border-radius: 5px;
+            padding: 5px 12px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .location-filter-btn:hover {
+            background-color: #f1f3f5;
+            border-color: #adb5bd;
+        }
+
+        .location-filter-btn.active {
+            background-color: #212529;
+            color: #ffffff;
+            border-color: #212529;
+        }
     </style>
 </head>
+
 <body>
 
     <div class="container-fluid mt-3 px-4">
@@ -140,9 +230,16 @@
             {% if messages %}
                 {% for category, message in messages %}
                     {% set alert_type = 'warning' %}
-                    {% if category == 'success' %} {% set alert_type = 'success' %} {% endif %}
-                    {% if category == 'danger' or category == 'error' %} {% set alert_type = 'danger' %} {% endif %}
-                    <div class="alert alert-{{ alert_type }} py-2 mb-2 small shadow-sm border-0">{{ message }}</div>
+                    {% if category == 'success' %}
+                        {% set alert_type = 'success' %}
+                    {% endif %}
+                    {% if category == 'danger' or category == 'error' %}
+                        {% set alert_type = 'danger' %}
+                    {% endif %}
+
+                    <div class="alert alert-{{ alert_type }} py-2 mb-2 small shadow-sm border-0">
+                        {{ message }}
+                    </div>
                 {% endfor %}
             {% endif %}
         {% endwith %}
@@ -152,32 +249,60 @@
 
         <!-- HEADER -->
         <div class="d-flex align-items-center bg-white p-3 modern-card">
+
             <img src="{{ url_for('static', filename='logo.png') }}"
                  alt="SUD Logo"
                  style="height: 80px; margin-right: 25px;"
                  onerror="this.style.display='none'">
+
             <div>
                 <h3 class="mb-0 fw-bold text-dark">Attendance Analysis System</h3>
                 <p class="text-muted small mb-0">Safwa Urban Development (SUD)</p>
             </div>
+
             <div class="ms-auto d-flex align-items-center">
                 <div class="dropdown hover-dropdown">
-                    <!-- NO ROLE BADGE FOR REGULAR DASHBOARD EITHER -->
+
                     <button class="btn btn-light dropdown-toggle border-0 shadow-none d-flex align-items-center gap-2"
-                            type="button" id="userMenuDropdown" aria-expanded="false">
-                        <span class="text-secondary small">User: <strong class="text-dark">{{ username }}</strong></span>
+                            type="button"
+                            id="userMenuDropdown"
+                            aria-expanded="false">
+
+                        <span class="text-secondary small">
+                            User: <strong class="text-dark">{{ username }}</strong>
+                        </span>
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" aria-labelledby="userMenuDropdown">
+
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0"
+                        aria-labelledby="userMenuDropdown">
+
                         {% if user_role in ['Admin', 'SuperAdmin'] %}
                         <li>
-                            <a class="dropdown-item small text-primary fw-bold" href="{{ url_for('admin_dashboard') }}">
-                                {% if user_role == 'SuperAdmin' %}⚙️ SuperAdmin Panel{% else %}⚙️ Admin Panel{% endif %}
+                            <a class="dropdown-item small text-primary fw-bold"
+                               href="{{ url_for('admin_dashboard') }}">
+                                {% if user_role == 'SuperAdmin' %}
+                                    ⚙️ SuperAdmin Panel
+                                {% else %}
+                                    ⚙️ Admin Panel
+                                {% endif %}
                             </a>
                         </li>
                         {% endif %}
-                        <li><a class="dropdown-item small" href="{{ url_for('changepassword') }}">Change Password</a></li>
+
+                        <li>
+                            <a class="dropdown-item small" href="{{ url_for('changepassword') }}">
+                                Change Password
+                            </a>
+                        </li>
+
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item small text-danger fw-bold" href="{{ url_for('logout') }}">Log Out</a></li>
+
+                        <li>
+                            <a class="dropdown-item small text-danger fw-bold"
+                               href="{{ url_for('logout') }}">
+                                Log Out
+                            </a>
+                        </li>
                     </ul>
                 </div>
             </div>
@@ -185,67 +310,233 @@
 
         <!-- SEARCH CONTROL FRAME -->
         <div class="modern-card p-3">
-            <div class="text-uppercase small fw-bold text-muted mb-2">Search Filters</div>
-             <form method="POST" action="{{ url_for('dashboard') }}" class="row g-2 align-items-center" enctype="multipart/form-data">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
+            <div class="text-uppercase small fw-bold text-muted mb-2">
+                Search Filters
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('dashboard') }}"
+                  class="row g-2 align-items-center"
+                  enctype="multipart/form-data">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                 <div class="col-auto">
                     <label class="form-label small fw-semibold mb-1">Badge ID</label>
+
                     <select name="badge_id" class="form-select form-select-sm">
-                        <option value="All" {% if selected_badge == 'All' %}selected{% endif %}>All Badges</option>
+                        <option value="All"
+                                {% if selected_badge == 'All' %}selected{% endif %}>
+                            All Badges
+                        </option>
+
                         {% for badge in badges %}
-                            <option value="{{ badge }}" {% if badge|string == selected_badge|string %}selected{% endif %}>{{ badge }}</option>
+                            <option value="{{ badge }}"
+                                    {% if badge|string == selected_badge|string %}selected{% endif %}>
+                                {{ badge }}
+                            </option>
                         {% endfor %}
                     </select>
                 </div>
 
                 <div class="col-auto">
                     <label class="form-label small fw-semibold mb-1">Start Date</label>
-                    <input type="text" name="start_date" class="form-control form-control-sm custom-calendar" placeholder="mm/dd/yyyy" style="width: 120px;" value="{{ start_date }}" required>
+
+                    <input type="text"
+                           name="start_date"
+                           class="form-control form-control-sm custom-calendar"
+                           placeholder="mm/dd/yyyy"
+                           style="width: 120px;"
+                           value="{{ start_date }}"
+                           required>
                 </div>
 
                 <div class="col-auto">
                     <label class="form-label small fw-semibold mb-1">End Date</label>
-                    <input type="text" name="end_date" class="form-control form-control-sm custom-calendar" placeholder="mm/dd/yyyy" style="width: 120px;" value="{{ end_date }}" required>
+
+                    <input type="text"
+                           name="end_date"
+                           class="form-control form-control-sm custom-calendar"
+                           placeholder="mm/dd/yyyy"
+                           style="width: 120px;"
+                           value="{{ end_date }}"
+                           required>
                 </div>
 
                 <div class="col-auto d-flex align-items-end gap-2 pt-4">
-                    <button type="submit" name="action" value="search" class="btn btn-sm btn-dark px-3 fw-semibold">Search</button>
-                    <button type="submit" name="action" value="clear" class="btn btn-sm btn-light border px-2">Clear</button>
+
+                    <button type="submit"
+                            name="action"
+                            value="search"
+                            class="btn btn-sm btn-dark px-3 fw-semibold">
+                        Search
+                    </button>
+
+                    <button type="submit"
+                            name="action"
+                            value="clear"
+                            class="btn btn-sm btn-light border px-2">
+                        Clear
+                    </button>
 
                     <div class="vr mx-1"></div>
 
-                    <!-- UPLOAD/PUSH FOR ADMINS -->
-                    <input type="file" name="excel_file" id="excelFileInput" class="d-none" accept=".csv, .xls, .xlsx">
-                    <button type="button" class="btn btn-sm btn-outline-success" style="box-shadow: none" onclick="document.getElementById('excelFileInput').click();">Upload Excel</button>
-                    <button type="submit" name="action" value="push_data_hr" class="btn btn-sm btn-primary text-white shadow-sm" onclick="showLoadingPopup()">Push Data</button>
-                    <button type="submit" name="action" value="upload_excel" id="submitUploadExcel" class="d-none"></button>
+                    <!-- UPLOAD/PUSH -->
+                    <input type="file"
+                           name="excel_file"
+                           id="excelFileInput"
+                           class="d-none"
+                           accept=".csv, .xls, .xlsx">
+
+                    <button type="button"
+                            class="btn btn-sm btn-outline-success"
+                            style="box-shadow: none"
+                            onclick="document.getElementById('excelFileInput').click();">
+                        Upload Excel
+                    </button>
+
+                    <button type="submit"
+                            name="action"
+                            value="push_data_hr"
+                            class="btn btn-sm btn-primary text-white shadow-sm"
+                            onclick="showLoadingPopup()">
+                        Push Data
+                    </button>
+
+                    <button type="submit"
+                            name="action"
+                            value="upload_excel"
+                            id="submitUploadExcel"
+                            class="d-none">
+                    </button>
 
                     <div class="vr mx-1"></div>
 
                     <!-- EXPORT OPTIONS -->
-                    <button type="submit" name="action" value="export_excel" class="btn btn-sm btn-outline-success">Export Excel</button>
-                    <button type="submit" name="action" value="export_pdf" class="btn btn-sm btn-outline-secondary">Export PDF</button>
+                    <button type="submit"
+                            name="action"
+                            value="export_excel"
+                            class="btn btn-sm btn-outline-success">
+                        Export Excel
+                    </button>
+
+                    <button type="submit"
+                            name="action"
+                            value="export_pdf"
+                            class="btn btn-sm btn-outline-secondary">
+                        Export PDF
+                    </button>
                 </div>
+
+                <!-- LOCATION FILTER -->
+                <div class="col-12 mt-3">
+
+                    <label class="form-label small fw-semibold mb-2">
+                        Filter by Location
+                    </label>
+
+                    <div id="locationFilterButtons" class="location-filter-container">
+
+                        <!-- ALL LOCATIONS BUTTON -->
+                        <button type="button"
+                                class="location-filter-btn"
+                                id="allLocationsButton">
+                            All Locations
+                        </button>
+
+                        <!-- INDIVIDUAL LOCATION BUTTONS -->
+                        {% for location in locations %}
+                            <button type="button"
+                                    class="location-filter-btn location-option"
+                                    data-location="{{ location }}">
+                                {{ location }}
+                            </button>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- Hidden inputs populated by JavaScript.
+                         Backend receives these through request.form.getlist("locations"). -->
+                    <div id="locationFilterInputs"></div>
+
+                </div>
+
             </form>
         </div>
 
         <!-- SUMMARY CARDS -->
         <div class="row g-3 mb-4">
-            <div class="col"><div class="stat-card"><div class="stat-title">Employees</div><div class="stat-value">{{ stats.Employees if stats and stats.Employees is defined else '-' }}</div></div></div>
-            <div class="col"><div class="stat-card"><div class="stat-title">Working Days</div><div class="stat-value">{{ stats.WorkingDays if stats and stats.WorkingDays is defined else '-' }}</div></div></div>
-            <div class="col"><div class="stat-card"><div class="stat-title">Total Punches</div><div class="stat-value">{{ stats.TotalPunches if stats and stats.TotalPunches is defined else '-' }}</div></div></div>
-            <div class="col"><div class="stat-card"><div class="stat-title">Average Arrival</div><div class="stat-value">{{ stats.AverageArrival if stats and stats.AverageArrival is defined else '-' }}</div></div></div>
-            <div class="col"><div class="stat-card"><div class="stat-title">Average Departure</div><div class="stat-value">{{ stats.AverageDeparture if stats and stats.AverageDeparture is defined else '-' }}</div></div></div>
-            <div class="col"><div class="stat-card"><div class="stat-title">Avg Punches / Employee-Day</div><div class="stat-value">{{ stats.AveragePunchesPerDay if stats and stats.AveragePunchesPerDay is defined else '-' }}</div></div></div>
+
+            <div class="col">
+                <div class="stat-card">
+                    <div class="stat-title">Employees</div>
+                    <div class="stat-value">
+                        {{ stats.Employees if stats and stats.Employees is defined else '-' }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="stat-card">
+                    <div class="stat-title">Working Days</div>
+                    <div class="stat-value">
+                        {{ stats.WorkingDays if stats and stats.WorkingDays is defined else '-' }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="stat-card">
+                    <div class="stat-title">Total Punches</div>
+                    <div class="stat-value">
+                        {{ stats.TotalPunches if stats and stats.TotalPunches is defined else '-' }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="stat-card">
+                    <div class="stat-title">Average Arrival</div>
+                    <div class="stat-value">
+                        {{ stats.AverageArrival if stats and stats.AverageArrival is defined else '-' }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="stat-card">
+                    <div class="stat-title">Average Departure</div>
+                    <div class="stat-value">
+                        {{ stats.AverageDeparture if stats and stats.AverageDeparture is defined else '-' }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="stat-card">
+                    <div class="stat-title">Avg Punches / Employee-Day</div>
+                    <div class="stat-value">
+                        {{ stats.AveragePunchesPerDay if stats and stats.AveragePunchesPerDay is defined else '-' }}
+                    </div>
+                </div>
+            </div>
+
         </div>
 
         <!-- CHART -->
         <div class="modern-card p-4 mb-4">
+
             <div class="d-flex align-items-center justify-content-between mb-3">
-                <h6 class="text-uppercase small fw-bold text-muted m-0">Entry &amp; Exit Activity Trends</h6>
-                <span class="badge bg-light text-secondary border">Live Analytics</span>
+                <h6 class="text-uppercase small fw-bold text-muted m-0">
+                    Entry &amp; Exit Activity Trends
+                </h6>
+
+                <span class="badge bg-light text-secondary border">
+                    Live Analytics
+                </span>
             </div>
+
             <div style="height: 220px; position: relative;">
                 <canvas id="attendanceChart"></canvas>
             </div>
@@ -254,33 +545,118 @@
         <script>
             (function() {
                 const ctx = document.getElementById('attendanceChart').getContext('2d');
-                const labels  = {{ chart_labels  | default(['06:00','07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00','22:00','23:00','00:00']) | tojson | safe }};
-                const dataIn  = {{ chart_data_in  | default([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]) | tojson | safe }};
+
+                const labels = {{ chart_labels | default(['06:00','07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00','22:00','23:00','00:00']) | tojson | safe }};
+
+                const dataIn = {{ chart_data_in | default([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]) | tojson | safe }};
+
                 const dataOut = {{ chart_data_out | default([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]) | tojson | safe }};
 
                 new Chart(ctx, {
                     type: 'bar',
+
                     data: {
                         labels: labels,
+
                         datasets: [
-                            { label: 'Entry (IN)', data: dataIn, backgroundColor: 'rgba(25, 135, 84, 0.15)', borderColor: '#198754', borderWidth: 2, borderRadius: 4, hoverBackgroundColor: 'rgba(25, 135, 84, 0.3)' },
-                            { label: 'Exit (OUT)', data: dataOut, backgroundColor: 'rgba(220, 53, 69, 0.15)', borderColor: '#dc3545', borderWidth: 2, borderRadius: 4, hoverBackgroundColor: 'rgba(220, 53, 69, 0.3)' }
+                            {
+                                label: 'Entry (IN)',
+                                data: dataIn,
+                                backgroundColor: 'rgba(25, 135, 84, 0.15)',
+                                borderColor: '#198754',
+                                borderWidth: 2,
+                                borderRadius: 4,
+                                hoverBackgroundColor: 'rgba(25, 135, 84, 0.3)'
+                            },
+                            {
+                                label: 'Exit (OUT)',
+                                data: dataOut,
+                                backgroundColor: 'rgba(220, 53, 69, 0.15)',
+                                borderColor: '#dc3545',
+                                borderWidth: 2,
+                                borderRadius: 4,
+                                hoverBackgroundColor: 'rgba(220, 53, 69, 0.3)'
+                            }
                         ]
                     },
-                    options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: true, position: 'top', labels: { usePointStyle: true, padding: 20, font: { family: "'Inter', sans-serif", size: 12 } } } }, scales: { y: { beginAtZero: true, grid: { color: '#f1f3f5' } }, x: { grid: { display: false } } } }
+
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: false,
+
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top',
+                                labels: {
+                                    usePointStyle: true,
+                                    padding: 20,
+                                    font: {
+                                        family: "'Inter', sans-serif",
+                                        size: 12
+                                    }
+                                }
+                            }
+                        },
+
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: '#f1f3f5'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
                 });
             })();
         </script>
 
         <!-- TABS -->
         <div class="mb-4">
+
             <ul class="nav nav-tabs" id="myTab" role="tablist">
-                <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#transactions">Transactions</button></li>
-                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#daily">Daily Summary</button></li>
-                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#overall">Overall Summary</button></li>
-                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#statistics">Statistics</button></li>
-                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#alerts">Alerts</button></li>
-                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#ai">Attendance Insights</button></li>
+                <li class="nav-item">
+                    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#transactions">
+                        Transactions
+                    </button>
+                </li>
+
+                <li class="nav-item">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#daily">
+                        Daily Summary
+                    </button>
+                </li>
+
+                <li class="nav-item">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#overall">
+                        Overall Summary
+                    </button>
+                </li>
+
+                <li class="nav-item">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#statistics">
+                        Statistics
+                    </button>
+                </li>
+
+                <li class="nav-item">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#alerts">
+                        Alerts
+                    </button>
+                </li>
+
+                <li class="nav-item">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#ai">
+                        Attendance Insights
+                    </button>
+                </li>
             </ul>
 
             <div class="table-container">
@@ -288,26 +664,48 @@
 
                     <!-- TRANSACTIONS -->
                     <div class="tab-pane fade show active h-100" id="transactions">
+
                         <table class="modern-table">
                             <thead>
-                                <tr><th>BadgeID</th><th>Datetime</th><th>Status</th><th>Branch</th><th>Entry Method</th></tr>
+                                <tr>
+                                    <th>BadgeID</th>
+                                    <th>Datetime</th>
+                                    <th>Status</th>
+                                    <th>Branch</th>
+                                    <th>Entry Method</th>
+                                </tr>
                             </thead>
+
                             <tbody>
                                 {% if transactions %}
                                     {% for r in transactions %}
-                                    {% set status_val = r.Status if r.Status is defined else (r.InOut if r.InOut is defined else '') %}
-                                    <tr class="{% if status_val == 'IN' %}bg-low{% else %}bg-very-high{% endif %}">
-                                        <td class="fw-medium">{{ r.BadgeID }}</td>
-                                        <td>{{ r.Datetime }}</td>
-                                        <td>
-                                            <span class="badge {% if status_val == 'IN' %}bg-success{% else %}bg-danger{% endif %}">{{ status_val }}</span>
-                                        </td>
-                                        <td>{{ r.Branch }}</td>
-                                        <td><span class="badge bg-light text-dark border">{{ r.VerifyMode | default('N/A') }}</span></td>
-                                    </tr>
+                                        {% set status_val = r.Status if r.Status is defined else (r.InOut if r.InOut is defined else '') %}
+
+                                        <tr class="{% if status_val == 'IN' %}bg-low{% else %}bg-very-high{% endif %}">
+                                            <td class="fw-medium">{{ r.BadgeID }}</td>
+                                            <td>{{ r.Datetime }}</td>
+
+                                            <td>
+                                                <span class="badge {% if status_val == 'IN' %}bg-success{% else %}bg-danger{% endif %}">
+                                                    {{ status_val }}
+                                                </span>
+                                            </td>
+
+                                            <td>{{ r.Branch }}</td>
+
+                                            <td>
+                                                <span class="badge bg-light text-dark border">
+                                                    {{ r.VerifyMode | default('N/A') }}
+                                                </span>
+                                            </td>
+                                        </tr>
                                     {% endfor %}
                                 {% else %}
-                                    <tr><td colspan="5" class="text-center text-muted py-5">No transaction records loaded. Run a search query.</td></tr>
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-5">
+                                            No transaction records loaded. Run a search query.
+                                        </td>
+                                    </tr>
                                 {% endif %}
                             </tbody>
                         </table>
@@ -315,26 +713,49 @@
 
                     <!-- DAILY SUMMARY -->
                     <div class="tab-pane fade h-100" id="daily">
+
                         <table class="modern-table">
                             <thead>
-                                <tr><th>BadgeID</th><th>Date</th><th>First IN</th><th>IN Method</th><th>Last OUT</th><th>OUT Method</th><th>Total Time Inside</th><th>Punches</th></tr>
+                                <tr>
+                                    <th>BadgeID</th>
+                                    <th>Date</th>
+                                    <th>First IN</th>
+                                    <th>IN Method</th>
+                                    <th>Last OUT</th>
+                                    <th>OUT Method</th>
+                                    <th>Total Time Inside</th>
+                                    <th>Punches</th>
+                                </tr>
                             </thead>
+
                             <tbody>
                                 {% if daily_summary %}
                                     {% for d in daily_summary %}
-                                    <tr>
-                                        <td class="fw-medium">{{ d.BadgeID }}</td>
-                                        <td>{{ d.Date }}</td>
-                                        <td>{{ d.FirstIn }}</td>
-                                        <td><span class="text-muted small">{{ d.FirstInMethod | default('N/A') }}</span></td>
-                                        <td>{{ d.LastOut }}</td>
-                                        <td><span class="text-muted small">{{ d.LastOutMethod | default('N/A') }}</span></td>
-                                        <td class="fw-bold text-primary">{{ d.TotalTime }}</td>
-                                        <td>{{ d.Punches }}</td>
-                                    </tr>
+                                        <tr>
+                                            <td class="fw-medium">{{ d.BadgeID }}</td>
+                                            <td>{{ d.Date }}</td>
+                                            <td>{{ d.FirstIn }}</td>
+                                            <td>
+                                                <span class="text-muted small">
+                                                    {{ d.FirstInMethod | default('N/A') }}
+                                                </span>
+                                            </td>
+                                            <td>{{ d.LastOut }}</td>
+                                            <td>
+                                                <span class="text-muted small">
+                                                    {{ d.LastOutMethod | default('N/A') }}
+                                                </span>
+                                            </td>
+                                            <td class="fw-bold text-primary">{{ d.TotalTime }}</td>
+                                            <td>{{ d.Punches }}</td>
+                                        </tr>
                                     {% endfor %}
                                 {% else %}
-                                    <tr><td colspan="8" class="text-center text-muted py-5">No daily summary records found.</td></tr>
+                                    <tr>
+                                        <td colspan="8" class="text-center text-muted py-5">
+                                            No daily summary records found.
+                                        </td>
+                                    </tr>
                                 {% endif %}
                             </tbody>
                         </table>
@@ -342,23 +763,35 @@
 
                     <!-- OVERALL SUMMARY -->
                     <div class="tab-pane fade h-100" id="overall">
+
                         <table class="modern-table">
                             <thead>
-                                <tr><th>BadgeID</th><th>Working Days</th><th>Total Punches</th><th>First Entry</th><th>Last Exit</th></tr>
+                                <tr>
+                                    <th>BadgeID</th>
+                                    <th>Working Days</th>
+                                    <th>Total Punches</th>
+                                    <th>First Entry</th>
+                                    <th>Last Exit</th>
+                                </tr>
                             </thead>
+
                             <tbody>
                                 {% if summary %}
                                     {% for s in summary %}
-                                    <tr>
-                                        <td class="fw-medium">{{ s.BadgeID }}</td>
-                                        <td>{{ s.WorkingDays }}</td>
-                                        <td>{{ s.TotalPunches }}</td>
-                                        <td>{{ s.FirstEntry }}</td>
-                                        <td>{{ s.LastExit }}</td>
-                                    </tr>
+                                        <tr>
+                                            <td class="fw-medium">{{ s.BadgeID }}</td>
+                                            <td>{{ s.WorkingDays }}</td>
+                                            <td>{{ s.TotalPunches }}</td>
+                                            <td>{{ s.FirstEntry }}</td>
+                                            <td>{{ s.LastExit }}</td>
+                                        </tr>
                                     {% endfor %}
                                 {% else %}
-                                    <tr><td colspan="5" class="text-center text-muted py-5">No overall summary available.</td></tr>
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-5">
+                                            No overall summary available.
+                                        </td>
+                                    </tr>
                                 {% endif %}
                             </tbody>
                         </table>
@@ -366,20 +799,29 @@
 
                     <!-- STATISTICS -->
                     <div class="tab-pane fade h-100" id="statistics">
+
                         <table class="modern-table">
                             <thead>
-                                <tr><th style="width:50%;">Statistic</th><th style="width:50%;">Value</th></tr>
+                                <tr>
+                                    <th style="width:50%;">Statistic</th>
+                                    <th style="width:50%;">Value</th>
+                                </tr>
                             </thead>
+
                             <tbody>
                                 {% if statistics_data %}
                                     {% for key, val in statistics_data.items() %}
-                                    <tr>
-                                        <td class="fw-medium text-secondary">{{ key }}</td>
-                                        <td class="fw-bold text-dark">{{ val }}</td>
-                                    </tr>
+                                        <tr>
+                                            <td class="fw-medium text-secondary">{{ key }}</td>
+                                            <td class="fw-bold text-dark">{{ val }}</td>
+                                        </tr>
                                     {% endfor %}
                                 {% else %}
-                                    <tr><td colspan="2" class="text-center text-muted py-5">No statistics metrics computed yet.</td></tr>
+                                    <tr>
+                                        <td colspan="2" class="text-center text-muted py-5">
+                                            No statistics metrics computed yet.
+                                        </td>
+                                    </tr>
                                 {% endif %}
                             </tbody>
                         </table>
@@ -387,32 +829,49 @@
 
                     <!-- ALERTS -->
                     <div class="tab-pane fade h-100" id="alerts">
+
                         <table class="modern-table">
                             <thead>
-                                <tr><th>BadgeID</th><th>Date</th><th>Datetime</th><th>Problem</th></tr>
+                                <tr>
+                                    <th>BadgeID</th>
+                                    <th>Date</th>
+                                    <th>Datetime</th>
+                                    <th>Problem</th>
+                                </tr>
                             </thead>
+
                             <tbody>
                                 {% if warnings %}
                                     {% for w in warnings %}
-                                    <tr class="bg-warning-row">
-                                        <td class="fw-medium">{{ w.BadgeID }}</td>
-                                        <td>{{ w.Date }}</td>
-                                        <td>{{ w.Datetime }}</td>
-                                        <td class="text-danger fw-bold">{{ w.Problem }}</td>
-                                    </tr>
+                                        <tr class="bg-warning-row">
+                                            <td class="fw-medium">{{ w.BadgeID }}</td>
+                                            <td>{{ w.Date }}</td>
+                                            <td>{{ w.Datetime }}</td>
+                                            <td class="text-danger fw-bold">{{ w.Problem }}</td>
+                                        </tr>
                                     {% endfor %}
                                 {% else %}
-                                    <tr><td colspan="4" class="text-center text-muted py-5">No timeline anomalies or missed punches flagged.</td></tr>
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-5">
+                                            No timeline anomalies or missed punches flagged.
+                                        </td>
+                                    </tr>
                                 {% endif %}
                             </tbody>
                         </table>
                     </div>
 
-                    <!-- ATTENDANCE INSIGHTS TAB -->
+                    <!-- ATTENDANCE INSIGHTS -->
                     <div class="tab-pane fade h-100" id="ai">
+
                         <div class="alert alert-warning border-0 rounded-0 mb-0 py-2 small">
-                            <strong>⚠️ Employee Review Required:</strong> These insights highlight attendance patterns that differ from an employee's peer group. They are statistical observations NOT conclusions. Every flagged employee should be contacted and heard before any action is taken. Patterns may reflect approved schedule changes, medical circumstances, or data entry errors.
+                            <strong>⚠️ Employee Review Required:</strong>
+                            These insights highlight attendance patterns that differ from an employee's peer group.
+                            They are statistical observations NOT conclusions. Every flagged employee should be
+                            contacted and heard before any action is taken. Patterns may reflect approved schedule
+                            changes, medical circumstances, or data entry errors.
                         </div>
+
                         <table class="modern-table">
                             <thead>
                                 <tr>
@@ -423,45 +882,58 @@
                                     <th style="width:44%;">Observations</th>
                                 </tr>
                             </thead>
+
                             <tbody>
                                 {% if anomalies %}
                                     {% for a in anomalies %}
 
-                                    <!-- COLOR LOGIC BASED STRICTLY ON NUMERICAL SCORE (>= 70, >= 40) -->
-                                    <tr class="
-                                        {% if a.Score|float >= 70 %}priority-soon
-                                        {% elif a.Score|float >= 40 %}priority-when-pos
-                                        {% else %}priority-monitor
-                                        {% endif %}">
-
-                                        <td class="fw-medium">{{ a.BadgeID }}</td>
-                                        <td>
-                                            <span class="badge bg-warning text-dark">
-                                                Flagged for Review
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <!-- TIERS BASED STRICTLY ON NUMERICAL SCORE -->
-                                            <span class="fw-bold">
-                                                {% if a.Score|float >= 70 %}Follow Up Soon
-                                                {% elif a.Score|float >= 40 %}Follow Up When Possible
-                                                {% else %}Monitor
-                                                {% endif %}
-                                            </span>
-                                        </td>
-                                        <td>{{ a.Score }}</td>
-                                        <td>
-                                            <!-- INJECTS THE ML CATEGORY FROM a.Risk INTO OBSERVATIONS -->
-                                            {% if a.Risk and a.Risk not in ['Follow Up Soon', 'Follow Up When Possible', 'Monitor', 'Within Range'] %}
-                                                <strong>[{{ a.Risk }}]</strong> {{ a.Reasons }}
+                                        <tr class="
+                                            {% if a.Score|float >= 70 %}
+                                                priority-soon
+                                            {% elif a.Score|float >= 40 %}
+                                                priority-when-pos
                                             {% else %}
-                                                {{ a.Reasons }}
-                                            {% endif %}
-                                        </td>
-                                    </tr>
+                                                priority-monitor
+                                            {% endif %}">
+
+                                            <td class="fw-medium">{{ a.BadgeID }}</td>
+
+                                            <td>
+                                                <span class="badge bg-warning text-dark">
+                                                    Flagged for Review
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <span class="fw-bold">
+                                                    {% if a.Score|float >= 70 %}
+                                                        Follow Up Soon
+                                                    {% elif a.Score|float >= 40 %}
+                                                        Follow Up When Possible
+                                                    {% else %}
+                                                        Monitor
+                                                    {% endif %}
+                                                </span>
+                                            </td>
+
+                                            <td>{{ a.Score }}</td>
+
+                                            <td>
+                                                {% if a.Risk and a.Risk not in ['Follow Up Soon', 'Follow Up When Possible', 'Monitor', 'Within Range'] %}
+                                                    <strong>[{{ a.Risk }}]</strong> {{ a.Reasons }}
+                                                {% else %}
+                                                    {{ a.Reasons }}
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+
                                     {% endfor %}
                                 {% else %}
-                                    <tr><td colspan="5" class="text-center text-muted py-5">No attendance patterns flagged for review.</td></tr>
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-5">
+                                            No attendance patterns flagged for review.
+                                        </td>
+                                    </tr>
                                 {% endif %}
                             </tbody>
                         </table>
@@ -475,46 +947,194 @@
     <!-- Bootstrap & Flatpickr -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script>document.addEventListener("DOMContentLoaded", function () { flatpickr(".custom-calendar", { dateFormat: "m/d/Y" }); });</script>
 
-       <!-- Loading Popup Modal -->
-<div class="modal fade" id="loadingModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-sm">
-        <div class="modal-content text-center p-4 border-0 shadow">
-            <div class="spinner-border text-primary mx-auto mb-3" role="status" style="width: 3rem; height: 3rem;"></div>
-            <h6 class="mb-0 fw-bold">Pushing Data...</h6>
-            <p class="small text-muted mt-2 mb-0">This may take a few moments. Please do not close or refresh the page.</p>
-        </div>
-    </div>
-</div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            flatpickr(".custom-calendar", {
+                dateFormat: "m/d/Y"
+            });
+        });
+    </script>
 
-<script>
+    <!-- LOCATION FILTER LOGIC -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const allLocationsButton = document.getElementById("allLocationsButton");
+            const locationButtons = document.querySelectorAll(".location-option");
+            const locationInputsContainer = document.getElementById("locationFilterInputs");
+
+            const allLocations = Array.from(locationButtons).map(button => {
+                return button.dataset.location;
+            });
+
+            // Locations previously selected by the backend.
+            // An empty list means All Locations.
+            let selectedLocations = {{ selected_locations | default([]) | tojson | safe }};
+
+            // Normalize the initial selection.
+            selectedLocations = Array.isArray(selectedLocations)
+                ? selectedLocations.map(location => String(location))
+                : [];
+
+            // If every location is selected, represent that as All Locations.
+            if (
+                allLocations.length > 0 &&
+                selectedLocations.length === allLocations.length
+            ) {
+                selectedLocations = [];
+            }
+
+            function updateLocationFilter() {
+
+                const isAllSelected = selectedLocations.length === 0;
+
+                // Update All Locations button.
+                allLocationsButton.classList.toggle("active", isAllSelected);
+
+                // Update individual location buttons.
+                locationButtons.forEach(button => {
+                    const location = button.dataset.location;
+
+                    button.classList.toggle(
+                        "active",
+                        selectedLocations.includes(location)
+                    );
+                });
+
+                // Rebuild hidden inputs.
+                // The backend reads these using request.form.getlist("locations").
+                locationInputsContainer.innerHTML = "";
+
+                selectedLocations.forEach(location => {
+
+                    const input = document.createElement("input");
+
+                    input.type = "hidden";
+                    input.name = "locations";
+                    input.value = location;
+
+                    locationInputsContainer.appendChild(input);
+                });
+            }
+
+            // Select All Locations.
+            allLocationsButton.addEventListener("click", function () {
+
+                selectedLocations = [];
+
+                updateLocationFilter();
+            });
+
+            // Toggle individual locations.
+            locationButtons.forEach(button => {
+
+                button.addEventListener("click", function () {
+
+                    const location = this.dataset.location;
+
+                    if (selectedLocations.includes(location)) {
+
+                        // Deselect this location.
+                        selectedLocations = selectedLocations.filter(
+                            item => item !== location
+                        );
+
+                    } else {
+
+                        // Select this location.
+                        selectedLocations.push(location);
+                    }
+
+                    // Selecting every available location is equivalent
+                    // to selecting All Locations.
+                    if (
+                        allLocations.length > 0 &&
+                        selectedLocations.length === allLocations.length
+                    ) {
+                        selectedLocations = [];
+                    }
+
+                    updateLocationFilter();
+                });
+            });
+
+            // Initialize the buttons and hidden inputs.
+            updateLocationFilter();
+        });
+    </script>
+
+    <!-- UPLOAD EXCEL -->
+    <script>
         document.getElementById('excelFileInput').addEventListener('change', function() {
+
             if (this.files.length > 0) {
+
                 const filename = this.files[0].name;
-                const fileExt = this.files[0].name.split('.').pop().toLowerCase(); //File name
-                const uploadConfirm = confirm(`Are you sure you want to upload "${filename}" ?`);
-                if (uploadConfirm == true) {
+                const fileExt = filename.split('.').pop().toLowerCase();
+
+                const uploadConfirm = confirm(
+                    `Are you sure you want to upload "${filename}" ?`
+                );
+
+                if (uploadConfirm === true) {
+
                     if (['xlsx', 'xls', 'csv'].includes(fileExt)) {
+
                         document.getElementById('submitUploadExcel').click();
+
+                    } else {
+
+                        alert('Invalid file type! Please upload a .xlsx, .xls, or .csv file.');
+                        this.value = '';
                     }
-                    else {
-                    alert('Invalid file type! Please upload a .xlsx, .xls, or .csv file.');
+
+                } else {
+
                     this.value = '';
-                    }
                 }
-                else
-                    this.value = '';
             }
         });
     </script>
 
+    <!-- LOADING POPUP -->
     <script>
-    function showLoadingPopup() {
-        // Initialize and show the Bootstrap modal
-        const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
-        loadingModal.show();
-    }
+        function showLoadingPopup() {
+
+            const loadingModal = new bootstrap.Modal(
+                document.getElementById('loadingModal')
+            );
+
+            loadingModal.show();
+        }
     </script>
+
+    <!-- Loading Popup Modal -->
+    <div class="modal fade"
+         id="loadingModal"
+         data-bs-backdrop="static"
+         data-bs-keyboard="false"
+         tabindex="-1"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+
+            <div class="modal-content text-center p-4 border-0 shadow">
+
+                <div class="spinner-border text-primary mx-auto mb-3"
+                     role="status"
+                     style="width: 3rem; height: 3rem;">
+                </div>
+
+                <h6 class="mb-0 fw-bold">Pushing Data...</h6>
+
+                <p class="small text-muted mt-2 mb-0">
+                    This may take a few moments. Please do not close or refresh the page.
+                </p>
+
+            </div>
+        </div>
+    </div>
+
 </body>
 </html>
