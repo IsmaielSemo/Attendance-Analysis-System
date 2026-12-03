@@ -271,7 +271,7 @@ def employee_statistics(records):
         }
 
     raw_grouped = group_records(records)
-    cleaned = clean_records(records)
+    cleaned = records
     first_arrivals = []
     last_departures = []
 

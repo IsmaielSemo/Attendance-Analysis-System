@@ -1,3 +1,4 @@
+
 # excel_export.py -> Handles exporting attendance reports to Excel
 
 import os
@@ -96,6 +97,40 @@ LEFT = Alignment(
 
 
 # ==========================================================
+# LOCATION FORMATTING
+# ==========================================================
+
+def format_location(location):
+
+    if location is None:
+        return "ALL LOCATIONS"
+
+    if isinstance(location, str):
+
+        location = location.strip()
+
+        if not location:
+            return "ALL LOCATIONS"
+
+        return location
+
+    if isinstance(location, (list, tuple, set)):
+
+        locations = [
+            str(item).strip()
+            for item in location
+            if item is not None and str(item).strip()
+        ]
+
+        if not locations:
+            return "ALL LOCATIONS"
+
+        return ", ".join(locations)
+
+    return str(location).strip() or "ALL LOCATIONS"
+
+
+# ==========================================================
 # AUTO FIT COLUMNS
 # ==========================================================
 
@@ -152,7 +187,8 @@ def create_report_header(
     title,
     statistics,
     alerts,
-    table_cols_count
+    table_cols_count,
+    location="ALL LOCATIONS"
 ):
 
     # Hide gridlines
@@ -162,6 +198,7 @@ def create_report_header(
     ws.row_dimensions[1].height = 25
     ws.row_dimensions[2].height = 20
     ws.row_dimensions[3].height = 18
+    ws.row_dimensions[4].height = 20
 
     # ------------------------------------------------------
     # TITLE
@@ -202,6 +239,24 @@ def create_report_header(
     ws["A3"].font = SUBTITLE_FONT
 
     ws.merge_cells("A3:E3")
+
+    # ------------------------------------------------------
+    # LOCATION
+    # ------------------------------------------------------
+
+    ws["A4"] = (
+        "Location: "
+        + format_location(location)
+    )
+
+    ws["A4"].font = Font(
+        name=REPORT_FONT,
+        size=10,
+        bold=True,
+        color="1F4E78"
+    )
+
+    ws.merge_cells("A4:E4")
 
     # ------------------------------------------------------
     # LOGO
@@ -532,7 +587,8 @@ def export_excel(
     ml_data=None,
     chart_labels=None,
     chart_data_in=None,
-    chart_data_out=None
+    chart_data_out=None,
+    location=None
 ):
 
     # ------------------------------------------------------
@@ -550,6 +606,9 @@ def export_excel(
 
     if chart_data_out is None:
         chart_data_out = []
+
+    # No location filter means ALL LOCATIONS
+    report_location = format_location(location)
 
     # ------------------------------------------------------
     # CREATE WORKBOOK
@@ -582,7 +641,8 @@ def export_excel(
             "Peak Entry & Exit Activity",
             statistics,
             alerts,
-            table_cols_count=3
+            table_cols_count=3,
+            location=report_location
         )
 
         create_activity_chart(
@@ -616,7 +676,8 @@ def export_excel(
         "Employee Summary",
         statistics,
         alerts,
-        table_cols_count=5
+        table_cols_count=5,
+        location=report_location
     )
 
     style_table_header(ws)
@@ -678,7 +739,8 @@ def export_excel(
         "Daily Attendance Summary",
         statistics,
         alerts,
-        table_cols_count=6
+        table_cols_count=6,
+        location=report_location
     )
 
     style_table_header(ws)
@@ -746,7 +808,8 @@ def export_excel(
         "Attendance Alerts",
         statistics,
         alerts,
-        table_cols_count=4
+        table_cols_count=4,
+        location=report_location
     )
 
     style_table_header(ws)
@@ -801,7 +864,8 @@ def export_excel(
         "Badge ID",
         "Date & Time",
         "Status",
-        "Branch"
+        "Branch",
+        "Entry Method"
     ])
 
     create_report_header(
@@ -809,7 +873,8 @@ def export_excel(
         "Attendance Transactions",
         statistics,
         alerts,
-        table_cols_count=4
+        table_cols_count=5,
+        location=report_location
     )
 
     style_table_header(ws)
@@ -819,8 +884,9 @@ def export_excel(
         ws.append([
             row["BadgeID"],
             row["Datetime"],
-            row["Status"],
-            row["Branch"]
+            row["InOut"],
+            row["Branch"],
+            row.get("VerifyMode") or "N/A"
         ])
 
     for cell in ws["B"]:
@@ -868,7 +934,8 @@ def export_excel(
         "Attendance Statistics",
         statistics,
         alerts,
-        table_cols_count=2
+        table_cols_count=2,
+        location=report_location
     )
 
     style_table_header(ws)
@@ -920,7 +987,8 @@ def export_excel(
             "Attendance Insights",
             statistics,
             alerts,
-            table_cols_count=5
+            table_cols_count=5,
+            location=report_location
         )
 
         style_table_header(ws)
